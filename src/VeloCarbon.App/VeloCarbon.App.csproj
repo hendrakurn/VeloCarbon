@@ -7,6 +7,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>VeloCarbon</AssemblyName>
     <RootNamespace>VeloCarbon.App</RootNamespace>
+    <ApplicationIcon>Assets\velocarbon.ico</ApplicationIcon>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
   <ItemGroup>
@@ -19,6 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <Resource Include="Assets/velocarbon-logo.png" />
+    <Resource Include="Assets/velocarbon.ico" />
     <Content Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

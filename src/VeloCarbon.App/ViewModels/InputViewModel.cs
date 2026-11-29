@@ -42,7 +42,11 @@ public partial class InputViewModel : ObservableObject
     public FuelType[] FuelTypes { get; } = Enum.GetValues<FuelType>();
 
     // Perjalanan (jarak)
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(DistancePreview)), NotifyPropertyChangedFor(nameof(DistancePreviewDetails))] private TransportMode _mode = TransportMode.Motorcycle;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(DistancePreview)), NotifyPropertyChangedFor(nameof(DistancePreviewDetails)), NotifyPropertyChangedFor(nameof(RequiresVehicle)), NotifyPropertyChangedFor(nameof(VehicleHint))] private TransportMode _mode = TransportMode.Motorcycle;
+    public bool RequiresVehicle => Mode is TransportMode.Car or TransportMode.Motorcycle;
+    public string VehicleHint => RequiresVehicle
+        ? "Pilih kendaraan pribadi yang dipakai untuk perjalanan ini."
+        : $"Moda {Mode} tidak menggunakan kendaraan pribadi (tidak perlu memilih kendaraan).";
     [ObservableProperty] private Vehicle? _distanceVehicle;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(DistancePreview)), NotifyPropertyChangedFor(nameof(DistancePreviewDetails))] private DateTime _distanceDate = DateTime.Today;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(DistancePreview)), NotifyPropertyChangedFor(nameof(DistancePreviewDetails))] private string _distanceKm = "";
@@ -60,6 +64,7 @@ public partial class InputViewModel : ObservableObject
     // Listrik: alat
     public ObservableCollection<ApplianceRow> Appliances { get; } = new();
     [ObservableProperty] private ApplianceRow? _selectedAppliance;
+    [ObservableProperty] private bool _isEditingExistingAppliances;
 
     public InputViewModel(ScopeRunner run, Shell shell, Func<Task> refreshAll)
     { _run = run; _shell = shell; _refreshAll = refreshAll; Appliances.Add(NewApplianceRow()); }
@@ -101,6 +106,7 @@ public partial class InputViewModel : ObservableObject
         DistanceVehicle = Vehicles.FirstOrDefault();
         FuelVehicle = Vehicles.FirstOrDefault();
         _previewFactors = await _run.RunAsync(sp => ((EmissionFactorService)sp.GetService(typeof(EmissionFactorService))!).GetAllAsync());
+        IsEditingExistingAppliances = false;
         OnPropertyChanged(nameof(DistancePreview));
         OnPropertyChanged(nameof(DistancePreviewDetails));
     }
@@ -142,10 +148,45 @@ public partial class InputViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private Task SaveAppliancesAsync() => SaveAsync(s =>
+    private async Task LoadExistingAppliancesAsync()
     {
-        var list = Appliances.Select(a => new ApplianceInput(a.Name, Num.Decimal(a.PowerWatt, $"Daya '{a.Name}'"), Num.Int(a.Quantity, $"Jumlah '{a.Name}'"),
-            Num.Decimal(a.HoursPerDay, $"Jam/hari '{a.Name}'"), Num.Int(a.DaysUsed, $"Hari pakai '{a.Name}'"))).ToList();
-        return s.AddApplianceElectricityAsync(new ApplianceElectricityInput(_shell.RequireProfile(), _shell.SelectedMonth, list));
-    }, "Listrik (estimasi alat) tersimpan dan emisi dihitung.", () => { Appliances.Clear(); Appliances.Add(NewApplianceRow()); OnPropertyChanged(nameof(TotalAppliancesKWhText)); });
+        await _shell.TryAsync(async () =>
+        {
+            var id = _shell.RequireProfile();
+            var list = await _run.RunAsync(sp => ((ActivityService)sp.GetService(typeof(ActivityService))!).GetMonthAsync(id, _shell.SelectedMonth));
+            var elec = list.OfType<ElectricityUsage>().FirstOrDefault();
+            if (elec == null)
+                throw new DomainException($"Belum ada catatan listrik pada {_shell.SelectedMonth:MMMM yyyy}.");
+            if (elec.InputMethod != ElectricityInputMethod.ApplianceEstimate || elec.Appliances.Count == 0)
+                throw new DomainException($"Listrik bulan {_shell.SelectedMonth:MMMM yyyy} memakai metode Meter kWh, bukan estimasi alat.");
+
+            Appliances.Clear();
+            foreach (var a in elec.Appliances)
+            {
+                var row = NewApplianceRow();
+                row.Name = a.Name;
+                row.PowerWatt = a.PowerWatt.ToString("0.##");
+                row.Quantity = a.Quantity.ToString();
+                row.HoursPerDay = a.HoursPerDay.ToString("0.##");
+                row.DaysUsed = a.DaysUsed.ToString();
+                Appliances.Add(row);
+            }
+            IsEditingExistingAppliances = true;
+            OnPropertyChanged(nameof(TotalAppliancesKWhText));
+        }, "Daftar alat bulan ini dimuat. Tambah/ubah baris lalu klik 'Simpan semua alat'.");
+    }
+
+    [RelayCommand]
+    private Task SaveAppliancesAsync()
+    {
+        var replacing = IsEditingExistingAppliances;
+        return SaveAsync(s =>
+        {
+            var list = Appliances.Select(a => new ApplianceInput(a.Name, Num.Decimal(a.PowerWatt, $"Daya '{a.Name}'"), Num.Int(a.Quantity, $"Jumlah '{a.Name}'"),
+                Num.Decimal(a.HoursPerDay, $"Jam/hari '{a.Name}'"), Num.Int(a.DaysUsed, $"Hari pakai '{a.Name}'"))).ToList();
+            var input = new ApplianceElectricityInput(_shell.RequireProfile(), _shell.SelectedMonth, list);
+            return replacing ? s.ReplaceApplianceElectricityAsync(input) : s.AddApplianceElectricityAsync(input);
+        }, replacing ? "Daftar alat diperbarui dan emisi dihitung ulang." : "Listrik (estimasi alat) tersimpan dan emisi dihitung.",
+        () => { IsEditingExistingAppliances = false; Appliances.Clear(); Appliances.Add(NewApplianceRow()); OnPropertyChanged(nameof(TotalAppliancesKWhText)); });
+    }
 }
