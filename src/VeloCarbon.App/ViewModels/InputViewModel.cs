@@ -67,10 +67,29 @@ public partial class InputViewModel : ObservableObject
     [ObservableProperty] private bool _isEditingExistingAppliances;
 
     public InputViewModel(ScopeRunner run, Shell shell, Func<Task> refreshAll)
-    { _run = run; _shell = shell; _refreshAll = refreshAll; Appliances.Add(NewApplianceRow()); }
+    {
+        _run = run;
+        _shell = shell;
+        _refreshAll = refreshAll;
+        Appliances.Add(NewApplianceRow());
+        _shell.PropertyChanged += (_, e) =>
+        {
+            if (IsEditingExistingAppliances && e.PropertyName is nameof(Shell.SelectedProfile) or nameof(Shell.SelectedMonth))
+                ResetAppliances();
+        };
+    }
 
     private ApplianceRow NewApplianceRow() => new(() => OnPropertyChanged(nameof(TotalAppliancesKWhText)));
     public string TotalAppliancesKWhText => $"Total estimasi: {Appliances.Sum(a => a.EstimatedKWh ?? 0m):0.##} kWh";
+
+    private void ResetAppliances()
+    {
+        IsEditingExistingAppliances = false;
+        SelectedAppliance = null;
+        Appliances.Clear();
+        Appliances.Add(NewApplianceRow());
+        OnPropertyChanged(nameof(TotalAppliancesKWhText));
+    }
 
     private List<EmissionFactor> _previewFactors = new();
 
@@ -106,7 +125,6 @@ public partial class InputViewModel : ObservableObject
         DistanceVehicle = Vehicles.FirstOrDefault();
         FuelVehicle = Vehicles.FirstOrDefault();
         _previewFactors = await _run.RunAsync(sp => ((EmissionFactorService)sp.GetService(typeof(EmissionFactorService))!).GetAllAsync());
-        IsEditingExistingAppliances = false;
         OnPropertyChanged(nameof(DistancePreview));
         OnPropertyChanged(nameof(DistancePreviewDetails));
     }
@@ -153,7 +171,10 @@ public partial class InputViewModel : ObservableObject
         await _shell.TryAsync(async () =>
         {
             var id = _shell.RequireProfile();
-            var list = await _run.RunAsync(sp => ((ActivityService)sp.GetService(typeof(ActivityService))!).GetMonthAsync(id, _shell.SelectedMonth));
+            var month = _shell.SelectedMonth;
+            var list = await _run.RunAsync(sp => ((ActivityService)sp.GetService(typeof(ActivityService))!).GetMonthAsync(id, month));
+            if (_shell.ProfileId != id || _shell.SelectedMonth != month)
+                throw new DomainException("Profil atau bulan berubah. Muat ulang daftar alat untuk pilihan saat ini.");
             var elec = list.OfType<ElectricityUsage>().FirstOrDefault();
             if (elec == null)
                 throw new DomainException($"Belum ada catatan listrik pada {_shell.SelectedMonth:MMMM yyyy}.");
@@ -187,6 +208,6 @@ public partial class InputViewModel : ObservableObject
             var input = new ApplianceElectricityInput(_shell.RequireProfile(), _shell.SelectedMonth, list);
             return replacing ? s.ReplaceApplianceElectricityAsync(input) : s.AddApplianceElectricityAsync(input);
         }, replacing ? "Daftar alat diperbarui dan emisi dihitung ulang." : "Listrik (estimasi alat) tersimpan dan emisi dihitung.",
-        () => { IsEditingExistingAppliances = false; Appliances.Clear(); Appliances.Add(NewApplianceRow()); OnPropertyChanged(nameof(TotalAppliancesKWhText)); });
+        ResetAppliances);
     }
 }
