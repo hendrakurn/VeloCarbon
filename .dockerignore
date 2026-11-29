@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+dist/
+.git/
+.vs/
+docs/
+tests/
+src/VeloCarbon.App/
+*.zip
+*.local.json
+*.Local.json

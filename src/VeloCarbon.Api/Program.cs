@@ -9,8 +9,12 @@ using VeloCarbon.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = AppContext.BaseDirectory });
 builder.Configuration.AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: false);
-var connection = builder.Configuration.GetConnectionString("VeloCarbon")
+if (Environment.GetEnvironmentVariable("PORT") is { Length: > 0 } renderPort)
+    builder.WebHost.UseUrls($"http://0.0.0.0:{renderPort}");
+
+var rawConnection = builder.Configuration.GetConnectionString("VeloCarbon")
     ?? throw new InvalidOperationException("ConnectionStrings:VeloCarbon belum diisi di appsettings.json.");
+var connection = NormalizePostgresConnection(rawConnection);
 
 builder.Services.AddVeloCarbon(connection);
 builder.Services.Configure<JsonOptions>(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -75,6 +79,26 @@ app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
 
 using (var scope = app.Services.CreateScope())
     await DatabaseInitializer.InitializeAsync(scope.ServiceProvider, app.Configuration.GetValue<bool>("Seed:DemoData"));
+
+static string NormalizePostgresConnection(string raw)
+{
+    if (!raw.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) &&
+        !raw.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
+        return raw;
+
+    var uri = new Uri(raw);
+    var userInfo = uri.UserInfo.Split(':', 2);
+    var csb = new Npgsql.NpgsqlConnectionStringBuilder
+    {
+        Host = uri.Host,
+        Port = uri.Port > 0 ? uri.Port : 5432,
+        Database = uri.AbsolutePath.TrimStart('/'),
+        Username = Uri.UnescapeDataString(userInfo[0]),
+        Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "",
+        SslMode = Npgsql.SslMode.Require
+    };
+    return csb.ToString();
+}
 
 static DateTime ParseMonth(string? month)
 {
