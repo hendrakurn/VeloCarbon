@@ -5,8 +5,8 @@ Dokumen ini menjadi panduan eksekusi demo (durasi ±5 menit) sekaligus daftar ri
 ## 1. Alur Demo End-to-End (5 Menit)
 
 ### Persiapan (sebelum presentasi)
-- Pastikan PostgreSQL aktif di `localhost:5432` dengan database `velocarbon`.
-- Siapkan 2 jendela: aplikasi desktop (`Jalankan-VeloCarbon.bat` atau `dotnet run --project src/VeloCarbon.App`) dan browser di Swagger (`http://localhost:5080/swagger` dari `Jalankan-API.bat` atau `dotnet run --project src/VeloCarbon.Api`).
+- Gunakan paket rilis dari [GitHub Release v1.0.0](https://github.com/hendrakurn/VeloCarbon/releases/tag/v1.0.0) (`VeloCarbon-MVP-Cloud.zip` yang langsung terhubung ke PostgreSQL Cloud Neon, atau `VeloCarbon-MVP.zip` dengan PostgreSQL lokal di `localhost:5432`).
+- Siapkan 2 jendela lokal: aplikasi desktop (`Jalankan-VeloCarbon.bat` atau `dotnet run --project src/VeloCarbon.App`) dan browser di Swagger lokal (`http://localhost:5080/swagger` dari `Jalankan-API.bat` atau `dotnet run --project src/VeloCarbon.Api`).
 
 ### Langkah Demo
 1. **Buka Aplikasi & Dashboard (1 menit)**
@@ -40,12 +40,12 @@ Dokumen ini menjadi panduan eksekusi demo (durasi ±5 menit) sekaligus daftar ri
 | **Panduan Pengguna (5 menit + 4 metode + simulasi)** | [docs/PANDUAN-PENGGUNA.md](PANDUAN-PENGGUNA.md) | ✅ Selaras |
 | **Dokumentasi Web API (19 endpoint, status HTTP, `X-Api-Key`)** | [docs/API.md](API.md) | ✅ Selesai (#15) |
 | **Pengujian Black Box (45/45 Lulus + 69/69 xUnit/DB/HTTP)** | [docs/PENGUJIAN-BlackBox.md](PENGUJIAN-BlackBox.md) & [docs/PENGUJIAN-BlackBox.docx](PENGUJIAN-BlackBox.docx) | ✅ 45/45 Lulus (#16) |
-| **Paket Rilis Windows x64 Self-Contained & Bukti Ekstraksi** | `dist/VeloCarbon-MVP.zip` + [docs/BUKTI-RILIS-ZIP.md](BUKTI-RILIS-ZIP.md) | ✅ Terverifikasi (#17) |
+| **Paket Rilis Windows x64 Self-Contained & Bukti Ekstraksi** | [GitHub Release v1.0.0](https://github.com/hendrakurn/VeloCarbon/releases/tag/v1.0.0) + [docs/BUKTI-RILIS-ZIP.md](BUKTI-RILIS-ZIP.md) | ✅ Terverifikasi (#17) |
 | **Ringkasan Proyek & Tautan Lengkap** | [README.md](../README.md) | ✅ Selaras |
 
 ## 3. Checklist Akhir Sebelum Submisi Tim
 
+- [x] Paket rilis (`VeloCarbon-MVP.zip`, `.sha256`, dan `VeloCarbon-MVP-Cloud.zip`) diunggah ke [GitHub Release v1.0.0](https://github.com/hendrakurn/VeloCarbon/releases/tag/v1.0.0) dan dapat diakses reviewer.
 - [ ] Seluruh PR (`534432` → `main`) sudah di-merge dan `main` lulus `dotnet build` & `dotnet test`.
-- [ ] Paket `dist/VeloCarbon-MVP.zip` diunggah ke GitHub Release / Google Drive dan tautannya dapat diakses reviewer.
-- [ ] Screenshot layar utama (Dashboard, Input Aktivitas, Riwayat, Simulasi, Faktor Emisi, Profil & Kendaraan, Swagger UI) diberi caption pada laporan/worksheet submisi.
+- [ ] Screenshot layar utama (Dashboard, Input Aktivitas, Riwayat, Simulasi, Faktor Emisi, Profil & Kendaraan, Swagger UI lokal) diberi caption pada laporan/worksheet submisi.
 - [ ] Seluruh anggota tim (`RafifRBA`, `kuchikamizake05`, `hendrakurn`) menyetujui lingkup dan artefak final.

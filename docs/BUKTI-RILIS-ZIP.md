@@ -2,12 +2,13 @@
 
 | Informasi | Nilai |
 | --- | --- |
-| **Arsip Rilis** | `dist/VeloCarbon-MVP.zip` (*self-contained* Windows x64, dibangun dari commit `f8b1409`) |
-| **Checksum SHA256** | `4ECC8C99315F70AC28213C01A9AD1203DFE4267847ADA79B78BEC74BA8260AFF` (`dist/VeloCarbon-MVP.zip.sha256`) |
+| **Tautan GitHub Release** | https://github.com/hendrakurn/VeloCarbon/releases/tag/v1.0.0 |
+| **Arsip Rilis** | `VeloCarbon-MVP.zip` (PostgreSQL lokal/offline) & `VeloCarbon-MVP-Cloud.zip` (PostgreSQL Cloud Neon, siap langsung pakai) — *self-contained* Windows x64, dibangun dari commit `f8b1409` |
+| **Checksum SHA256** | `4ECC8C99315F70AC28213C01A9AD1203DFE4267847ADA79B78BEC74BA8260AFF` (`VeloCarbon-MVP.zip.sha256`) |
 | **Skrip Build** | `.\deploy\build-release.ps1` |
 | **Tanggal Uji** | 29 November 2026 |
-| **Prasyarat Pengguna** | Windows 10/11 64-bit + PostgreSQL lokal **atau** Docker Desktop *(tanpa perlu memasang .NET SDK/Runtime)* |
-| **Port Default** | PostgreSQL `localhost:5432` (DB `velocarbon`), Web API & Swagger `http://localhost:5080` |
+| **Prasyarat Pengguna** | Windows 10/11 64-bit *(tanpa .NET)*. Paket Cloud hanya butuh internet; paket Lokal butuh PostgreSQL lokal **atau** Docker Desktop |
+| **Port Default** | PostgreSQL lokal `localhost:5432` (atau Cloud Neon), Web API & Swagger lokal `http://localhost:5080/swagger` |
 | **Lokasi Data** | PostgreSQL (`velocarbon` lokal atau Docker volume `velocarbon-data`); override lokal opsional di `App\appsettings.local.json` / `Api\appsettings.local.json` |
 
 ## Isi Arsip Terverifikasi
