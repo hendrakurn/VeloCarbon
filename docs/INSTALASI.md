@@ -16,13 +16,21 @@ VeloCarbon-MVP/
 └─ BUILD-INFO.txt                versi, commit, tanggal build, dan konfigurasi port
 ```
 
-## Langkah cepat (3 langkah)
+## Langkah cepat
 
-1. **Ekstrak** `VeloCarbon-MVP.zip` ke folder mana saja.
-2. **Siapkan database** — klik dua kali `Siapkan-Database.bat`. Skrip memilih otomatis:
-   - jika **Docker Desktop** ada → menjalankan PostgreSQL 16 di container, atau
-   - jika **PostgreSQL** sudah terpasang → membuat role & database `velocarbon` (minta password user `postgres`).
-3. **Jalankan** `Jalankan-VeloCarbon.bat`.
+Unduh paket dari **[GitHub Release v1.0.0](https://github.com/hendrakurn/VeloCarbon/releases/tag/v1.0.0)**:
+
+- **Opsi A — Paket Cloud (`VeloCarbon-MVP-Cloud.zip`, tanpa install PostgreSQL/Docker):**
+  1. **Ekstrak** `VeloCarbon-MVP-Cloud.zip` ke folder mana saja.
+  2. Langsung klik dua kali **`Jalankan-VeloCarbon.bat`** *(sudah terhubung ke PostgreSQL Cloud Neon)*.
+  3. *(Opsional)* Klik dua kali **`Jalankan-API.bat`** untuk membuka Swagger UI lokal di `http://localhost:5080/swagger`.
+
+- **Opsi B — Paket Lokal / Offline (`VeloCarbon-MVP.zip`):**
+  1. **Ekstrak** `VeloCarbon-MVP.zip` ke folder mana saja.
+  2. **Siapkan database** — klik dua kali `Siapkan-Database.bat`. Skrip memilih otomatis:
+     - jika **Docker Desktop** ada → menjalankan PostgreSQL 16 di container, atau
+     - jika **PostgreSQL** sudah terpasang → membuat role & database `velocarbon` (minta password user `postgres`).
+  3. **Jalankan** `Jalankan-VeloCarbon.bat`.
 
 Saat pertama dijalankan aplikasi **membuat tabel sendiri (migrasi), mengisi faktor emisi, dan memuat data contoh** (profil "Mahasiswa Demo"). Tidak ada skrip SQL skema yang perlu dijalankan manual.
 
