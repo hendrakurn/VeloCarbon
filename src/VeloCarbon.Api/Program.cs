@@ -66,9 +66,10 @@ if (!string.IsNullOrEmpty(apiKey))
         await next();
     });
 
+app.UseStaticFiles();
 app.UseCors();
 app.UseSwagger();
-app.UseSwaggerUI();
+app.UseSwaggerUI(o => o.HeadContent = "<link rel=\"icon\" type=\"image/x-icon\" href=\"/favicon.ico\" />");
 app.MapGet("/", () => Results.Redirect("/swagger")).ExcludeFromDescription();
 
 using (var scope = app.Services.CreateScope())

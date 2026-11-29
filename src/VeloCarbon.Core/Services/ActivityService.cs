@@ -80,9 +80,30 @@ public class ActivityService
     public async Task<ActivityRecord> AddApplianceElectricityAsync(ApplianceElectricityInput i)
     {
         await RequireProfileAsync(i.ProfileId);
+        await EnsureNoElectricityAsync(i.ProfileId, i.Month);
+        var e = BuildApplianceElectricity(i);
+        return await SaveWithCalculationAsync(e);
+    }
+
+    /// <summary>Memperbarui daftar alat pada catatan estimasi alat bulan tersebut secara atomik tanpa menggandakan catatan listrik.</summary>
+    public async Task<ActivityRecord> ReplaceApplianceElectricityAsync(ApplianceElectricityInput i)
+    {
+        await RequireProfileAsync(i.ProfileId);
+        var e = BuildApplianceElectricity(i);
+        var existing = await _activities.GetElectricityAsync(i.ProfileId, MonthHelper.MonthStart(i.Month));
+        if (existing != null)
+        {
+            if (existing.InputMethod != ElectricityInputMethod.ApplianceEstimate)
+                throw new DomainException($"Listrik bulan {i.Month:MMMM yyyy} memakai metode Meter kWh. Hapus di Riwayat terlebih dahulu untuk beralih ke estimasi alat.");
+            await _activities.RemoveAsync(existing);
+        }
+        return await SaveWithCalculationAsync(e);
+    }
+
+    private static ElectricityUsage BuildApplianceElectricity(ApplianceElectricityInput i)
+    {
         if (i.Appliances.Count == 0) throw new DomainException("Tambahkan minimal satu alat elektronik.");
         var daysInMonth = DateTime.DaysInMonth(i.Month.Year, i.Month.Month);
-        await EnsureNoElectricityAsync(i.ProfileId, i.Month);
         var e = NewElectricity(i.ProfileId, i.Month, ElectricityInputMethod.ApplianceEstimate);
         foreach (var a in i.Appliances)
         {
@@ -94,7 +115,7 @@ public class ActivityService
             e.Appliances.Add(new ApplianceUsage { ElectricityUsageId = e.Id, Name = a.Name.Trim(), PowerWatt = a.PowerWatt, Quantity = a.Quantity, HoursPerDay = a.HoursPerDay, DaysUsed = a.DaysUsed });
         }
         e.RecalculateFromAppliances();
-        return await SaveWithCalculationAsync(e);
+        return e;
     }
 
     public async Task DeleteAsync(Guid activityId)
@@ -145,8 +166,11 @@ public class ActivityService
 
     private async Task EnsureNoElectricityAsync(Guid profileId, DateTime month)
     {
-        if (await _activities.GetElectricityAsync(profileId, MonthHelper.MonthStart(month)) != null)
-            throw new DomainException($"Listrik bulan {month:MMMM yyyy} sudah dicatat. Hapus catatan lama lalu input ulang agar tidak terhitung ganda.");
+        var existing = await _activities.GetElectricityAsync(profileId, MonthHelper.MonthStart(month));
+        if (existing == null) return;
+        if (existing.InputMethod == ElectricityInputMethod.ApplianceEstimate)
+            throw new DomainException($"Listrik bulan {month:MMMM yyyy} sudah dicatat (estimasi alat). Klik 'Muat alat bulan ini' untuk menambah/mengubah alat, atau hapus catatan lama di Riwayat untuk ganti metode.");
+        throw new DomainException($"Listrik bulan {month:MMMM yyyy} sudah dicatat (Meter kWh). Hapus catatan lama di Riwayat lalu input ulang agar tidak terhitung ganda.");
     }
 
     private async Task<ActivityRecord> SaveWithCalculationAsync(ActivityRecord activity)

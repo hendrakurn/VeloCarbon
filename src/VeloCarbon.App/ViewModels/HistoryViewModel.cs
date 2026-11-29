@@ -22,9 +22,14 @@ public partial class HistoryViewModel : ObservableObject
         var list = await _run.RunAsync(sp => ((ActivityService)sp.GetService(typeof(ActivityService))!).GetMonthAsync(id, _shell.SelectedMonth));
         Rows.Clear();
         foreach (var a in list)
-            Rows.Add(new ActivityRow(a.Id, a.ReferenceDate.ToString("dd MMM yyyy"), DashboardService.LabelOf(a),
+        {
+            var dateLabel = a is VeloCarbon.Core.Models.ElectricityUsage e
+                ? $"1 bulan ({e.PeriodStart:MMM yyyy})"
+                : a.ReferenceDate.ToString("dd MMM yyyy");
+            Rows.Add(new ActivityRow(a.Id, dateLabel, DashboardService.LabelOf(a),
                 $"{a.GetActivityValue():0.##} {a.Unit}", a.Calculation == null ? "-" : Num.Kg(a.Calculation.ResultKgCO2e),
                 a.Calculation?.EmissionFactor == null ? "-" : $"v{a.Calculation.EmissionFactor.Version} · {a.Calculation.EmissionFactor.Value:0.###} kgCO2e/{a.Unit} · {a.Calculation.EmissionFactor.Source}"));
+        }
     }
 
     [RelayCommand]

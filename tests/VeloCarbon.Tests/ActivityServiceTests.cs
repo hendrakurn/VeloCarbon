@@ -162,4 +162,22 @@ public class ActivityServiceTests
         await _profiles.DeleteVehicleAsync(_profile, _motor);
         Assert.Null(await _s.GetVehicleAsync(_motor));
     }
+
+    [Fact] public async Task Replace_appliance_electricity_updates_atomically_and_blocks_meter_override()
+    {
+        await _svc.AddApplianceElectricityAsync(new(_profile, Sep, new[] { new ApplianceInput("AC", 100, 2, 5, 10) })); // 10 kWh = 5 kg
+        var updated = (ElectricityUsage)await _svc.ReplaceApplianceElectricityAsync(new(_profile, Sep, new[]
+        {
+            new ApplianceInput("AC", 100, 2, 5, 10),
+            new ApplianceInput("Lampu", 50, 1, 4, 10)
+        }));
+        Assert.Single(_s.Activities.OfType<ElectricityUsage>());
+        Assert.Equal(12m, updated.UsageKWh);
+        Assert.Equal(6m, updated.Calculation!.ResultKgCO2e);
+
+        // Tidak boleh menimpa catatan listrik yang memakai metode Meter kWh
+        await _svc.AddMeterElectricityAsync(new(_profile, Sep.AddMonths(1), 20));
+        await Assert.ThrowsAsync<DomainException>(() => _svc.ReplaceApplianceElectricityAsync(new(_profile, Sep.AddMonths(1),
+            new[] { new ApplianceInput("AC", 100, 1, 5, 10) })));
+    }
 }
