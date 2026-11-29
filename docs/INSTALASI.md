@@ -12,7 +12,8 @@ VeloCarbon-MVP/
 ├─ Dokumen/                      panduan pengguna, API, dan hasil pengujian
 ├─ Siapkan-Database.bat          menyiapkan PostgreSQL (Docker atau PostgreSQL terpasang)
 ├─ Jalankan-VeloCarbon.bat       membuka aplikasi
-└─ Jalankan-API.bat              menjalankan API + Swagger
+├─ Jalankan-API.bat              menjalankan API + Swagger
+└─ BUILD-INFO.txt                versi, commit, tanggal build, dan konfigurasi port
 ```
 
 ## Langkah cepat (3 langkah)
@@ -75,14 +76,14 @@ Pengaturan ada di `App/appsettings.json` (dan `Api/appsettings.json`):
 
 Prasyarat: .NET SDK 8, PostgreSQL (atau Docker).
 
-```bash
-docker compose -f deploy/docker-compose.yml up -d     # database
-dotnet test                                             # 44 unit test
-VELOCARBON_TEST_DB="Host=localhost;Username=velocarbon;Password=velocarbon;Database=postgres" dotnet test   # + 4 tes integrasi PostgreSQL
-dotnet run --project src/VeloCarbon.Api                 # API  (Swagger: http://localhost:5080/swagger)
-dotnet run --project src/VeloCarbon.App                 # WPF  (khusus Windows)
-.\deploy\build-release.ps1                              # paket dist\VeloCarbon-MVP.zip (PowerShell Windows)
-./deploy/build-release.sh                               # paket dist/VeloCarbon-MVP.zip (Git Bash / Linux)
+```powershell
+docker compose -f deploy/docker-compose.yml up -d                                                     # database
+dotnet test VeloCarbon.sln                                                                            # 59 unit test
+$env:VELOCARBON_TEST_DB="Host=localhost;Port=5432;Username=postgres;Password=postgres;Database=postgres"; dotnet test VeloCarbon.sln  # 69 test (59 unit + 7 DB + 3 HTTP)
+dotnet run --project src/VeloCarbon.Api                                                               # API (Swagger: http://localhost:5080/swagger)
+dotnet run --project src/VeloCarbon.App                                                               # WPF (khusus Windows)
+.\deploy\build-release.ps1                                                                            # paket dist\VeloCarbon-MVP.zip + .sha256 (PowerShell Windows)
+./deploy/build-release.sh                                                                             # paket dist/VeloCarbon-MVP.zip (Git Bash / Linux)
 ```
 
 Migrasi baru: `dotnet ef migrations add <Nama> -p src/VeloCarbon.Infrastructure -o Persistence/Migrations`.
