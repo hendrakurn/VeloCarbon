@@ -56,10 +56,10 @@ Satuan aktivitas disesuaikan dengan kategorinya: `Km` untuk jarak perjalanan, `L
 3. **Pencatatan konsumsi listrik**: memasukkan total kWh meter atau menghitung estimasi dari rincian nama alat, watt, jumlah perangkat, jam per hari, serta hari pemakaian (satu catatan listrik per profil per bulan).
 4. **Manajemen faktor emisi berversi**: menyimpan faktor emisi, sumber, satuan, versi, dan masa berlaku; pembaruan membuat versi baru.
 5. **Perhitungan emisi CO2e**: menghitung emisi per aktivitas, kategori, dan periode secara atomik.
-6. **Dashboard dan tren**: menampilkan total emisi bulanan, sumber terbesar, kontribusi per kategori, serta tren 6 bulan.
+6. **Dashboard, tren, dan kondisi lingkungan**: menampilkan total emisi bulanan, sumber terbesar, kontribusi per kategori, tren 6 bulan, serta kartu opsional cuaca & kualitas udara lokal (Open-Meteo, tetap aman saat offline).
 7. **Simulasi skenario**: membandingkan kondisi dasar dengan pengurangan jarak, liter bahan bakar, total kWh, atau jam pemakaian alat tanpa mengubah catatan asli.
 8. **Rekomendasi aksi**: memberi saran perubahan kebiasaan yang diurutkan berdasarkan estimasi pengurangan emisi terbesar.
-9. **Penyimpanan PostgreSQL & Web API pendamping**: menyimpan seluruh data di PostgreSQL melalui EF Core, dilengkapi layanan Web API + Swagger opsional untuk kalkulator cepat (`/api/estimate`) dan integrasi eksternal.
+9. **Penyimpanan PostgreSQL & Web API pendamping**: menyimpan seluruh data di PostgreSQL melalui EF Core, dilengkapi layanan Web API + Swagger opsional untuk kalkulator cepat (`/api/estimate`), kondisi lingkungan (`/api/environment`), dan integrasi eksternal.
 
 ## Batasan Ruang Lingkup MVP
 
@@ -68,7 +68,7 @@ Satuan aktivitas disesuaikan dengan kategorinya: `Km` untuk jarak perjalanan, `L
 - Faktor emisi digunakan sebagai estimasi edukatif dan wajib mencantumkan sumber.
 - Pembelian bahan bakar merupakan pendekatan estimasi, bukan pengukuran bahan bakar yang terbakar pada bulan tersebut. Estimasi alat mengasumsikan daya rata-rata selama jam pemakaian.
 - Laporan dan baseline memakai bulan kalender. Satu kendaraan memakai satu metode mobilitas per bulan (`Distance` atau `FuelPurchase`) dan satu profil memakai satu metode listrik per bulan (`MeterKWh` atau `ApplianceEstimate`) agar sumber yang sama tidak dihitung dua kali.
-- Perpindahan moda otomatis, proyeksi tahunan, dan integrasi cuaca belum termasuk MVP.
+- Perpindahan moda otomatis dan proyeksi tahunan belum termasuk MVP. Integrasi cuaca & kualitas udara (Open-Meteo) bersifat pelengkap non-kritis dengan fallback aman saat offline.
 
 ## Aplikasi Sejenis dan Perbedaan
 
@@ -249,7 +249,7 @@ Prasyarat pengembang: **.NET SDK 8** (Windows untuk menjalankan WPF) dan **Postg
 # 1. Jalankan PostgreSQL lokal via Docker (atau gunakan PostgreSQL terpasang + deploy/package/setup-database.sql)
 docker compose -f deploy/docker-compose.yml up -d
 
-# 2. Build solution dan jalankan unit test (44 unit test; +4 tes integrasi bila VELOCARBON_TEST_DB disetel)
+# 2. Build solution dan jalankan test (59 unit test; +10 tes integrasi PostgreSQL & HTTP bila VELOCARBON_TEST_DB disetel = 69 test)
 dotnet build VeloCarbon.sln
 dotnet test VeloCarbon.sln
 
@@ -259,7 +259,7 @@ dotnet run --project src/VeloCarbon.App
 # 4. (Opsional) Jalankan Web API + Swagger UI di http://localhost:5080/swagger
 dotnet run --project src/VeloCarbon.Api
 
-# 5. (Opsional) Bangun paket rilis Windows self-contained ZIP
+# 5. (Opsional) Bangun paket rilis Windows self-contained ZIP + checksum SHA256
 .\deploy\build-release.ps1
 ```
 
@@ -267,9 +267,12 @@ dotnet run --project src/VeloCarbon.Api
 
 - [PRD VeloCarbon (v0.3)](docs/PRD-VeloCarbon.md) — kebutuhan fungsional/nonfungsional, rumus, dan diagram acuan.
 - [Keputusan Baseline & Penyelarasan Skema DB](docs/KEPUTUSAN-BASELINE.md) — keputusan arsitektur MVP (#11) dan ERD aktual 11 tabel EF Core vs PR #10.
-- [Panduan Instalasi & Konfigurasi](docs/INSTALASI.md) — instalasi paket rilis Windows, opsi PostgreSQL, dan pemecahan masalah.
-- [Panduan Pengguna](docs/PANDUAN-PENGGUNA.md) — panduan cepat 5 menit, empat metode input, dan simulasi.
-- [Dokumentasi Web API](docs/API.md) — daftar endpoint REST, Swagger UI, dan contoh `curl`.
+- [Panduan Instalasi & Konfigurasi](docs/INSTALASI.md) — instalasi paket rilis Windows, opsi PostgreSQL, backup/restore, dan pemecahan masalah.
+- [Panduan Pengguna](docs/PANDUAN-PENGGUNA.md) — panduan cepat 5 menit, empat metode input, muat ulang alat, dan simulasi.
+- [Dokumentasi Web API](docs/API.md) — daftar 19 endpoint REST, Swagger UI, `X-Api-Key`, dan contoh `curl`.
+- [Pengujian Black Box (45/45 Lulus)](docs/PENGUJIAN-BlackBox.md) & [Worksheet Word](docs/PENGUJIAN-BlackBox.docx) — pemetaan 45 skenario, bukti 69/69 test, dan daftar bug yang ditutup.
+- [Bukti Paket Rilis Windows x64](docs/BUKTI-RILIS-ZIP.md) — isi arsip `VeloCarbon-MVP.zip`, checksum SHA256, dan uji ekstraksi bersih.
+- [Alur Demo & Checklist Penyerahan MVP](docs/ALUR-DEMO.md) — panduan presentasi demo 5 menit dan daftar artefak submisi.
 
 ## Kontribusi dan Alur Git
 

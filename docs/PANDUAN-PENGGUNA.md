@@ -10,7 +10,7 @@ Bagian atas selalu menampilkan **Profil** dan **Bulan** yang sedang dilihat. Sem
 
 | Tab | Fungsi |
 | --- | --- |
-| Dashboard | Total emisi bulan terpilih, sumber terbesar, kontribusi per kategori, tren 6 bulan |
+| Dashboard | Total emisi bulan terpilih, sumber terbesar, kontribusi per kategori, tren 6 bulan, serta cuaca & AQI lokal (Open-Meteo) |
 | Input Aktivitas | Empat cara mencatat: perjalanan (jarak), bahan bakar (liter), listrik (kWh meter), listrik (estimasi alat) |
 | Riwayat | Daftar catatan bulan terpilih beserta emisi dan faktor yang dipakai; hapus catatan |
 | Simulasi | Bandingkan kondisi awal dengan skenario pengurangan; lihat rekomendasi |
@@ -41,16 +41,17 @@ Angka boleh memakai koma atau titik desimal (`12,5` atau `12.5`).
 ## Aturan agar tidak terhitung ganda
 
 - **Satu kendaraan, satu metode per bulan**: pakai *jarak* **atau** *bahan bakar*, tidak keduanya. Kendaraan atau bulan lain boleh memakai metode berbeda.
-- **Listrik hanya satu catatan per bulan** (meter **atau** estimasi alat).
-- Untuk mengganti metode atau memperbaiki data: **Riwayat → pilih baris → Hapus terpilih**, lalu input ulang. Aplikasi akan menolak input yang bentrok dan menjelaskan alasannya.
+- **Listrik hanya satu catatan per bulan** (meter **atau** estimasi alat). Khusus estimasi alat, Anda dapat menekan **Muat alat bulan ini** untuk menambah/mengubah daftar alat lalu klik **Simpan semua alat** tanpa harus menghapus manual di Riwayat.
+- Untuk mengganti metode (mis. jarak ↔ BBM atau meter ↔ alat): **Riwayat → pilih baris → Hapus terpilih**, lalu input ulang. Aplikasi akan menolak input yang bentrok dan menjelaskan alasannya.
 - Jam per hari harus 0–24, hari pakai tidak boleh melebihi jumlah hari dalam bulan; jarak, liter, dan watt harus lebih dari 0 (meter listrik `0 kWh` diperbolehkan untuk bulan tanpa konsumsi).
 
 ## Simulasi
 
 1. Pilih bulan yang sudah berisi aktivitas.
-2. Di tab **Simulasi**, pilih **target** (mis. "Mobilitas - Motorcycle: jarak/frekuensi" atau "Listrik: jam pakai Kipas Angin"), isi **persentase pengurangan** (mis. 10), klik **+ Tambah perubahan**. Ulangi untuk beberapa target.
-3. Beri nama skenario → **Jalankan simulasi**.
-4. Hasil: emisi kondisi awal, emisi dengan skenario, pengurangan (kgCO2e dan %), serta **rekomendasi** yang diurutkan dari dampak terbesar. Skenario tersimpan di daftar bawah.
+2. Di tab **Simulasi**, isi **Nama skenario** di bagian atas.
+3. Pilih **Target pengurangan** (mis. "Mobilitas - Motorcycle: jarak/frekuensi" atau "Listrik: jam pakai Kipas Angin"), isi **Kurangi (%)** (mis. `10`), lalu klik **+ Tambah**. Ulangi bila ingin menggabungkan beberapa target.
+4. Klik **Jalankan simulasi**.
+5. Hasil perbandingan (kondisi awal, dengan skenario, pengurangan `kgCO2e` & `%`), **rekomendasi** urut dari dampak terbesar, dan daftar **skenario tersimpan** langsung tampil.
 
 Simulasi **tidak mengubah** data aktivitas Anda. Jika emisi awal 0, persentase ditampilkan "tidak tersedia".
 
