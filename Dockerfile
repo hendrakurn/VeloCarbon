@@ -15,5 +15,6 @@ FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS final
 WORKDIR /app
 COPY --from=build /app/publish .
 ENV ASPNETCORE_ENVIRONMENT=Production
-EXPOSE 10000
+ENV PORT=7860
+EXPOSE 7860
 ENTRYPOINT ["dotnet", "VeloCarbon.Api.dll"]
