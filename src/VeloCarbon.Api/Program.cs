@@ -4,6 +4,7 @@ using Microsoft.OpenApi.Models;
 using VeloCarbon.Core.Models;
 using VeloCarbon.Core.Services;
 using VeloCarbon.Infrastructure;
+using VeloCarbon.Infrastructure.External;
 using VeloCarbon.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = AppContext.BaseDirectory });
@@ -85,6 +86,12 @@ static DateTime ParseMonth(string? month)
 var api = app.MapGroup("/api");
 
 api.MapGet("/health", () => new { status = "ok", time = DateTime.UtcNow }).WithTags("Sistem");
+
+// ---- Integrasi API eksternal opsional: Cuaca & Kualitas Udara (Open-Meteo, tanpa API key) ----
+api.MapGet("/environment", (string? city, double? lat, double? lon, OpenMeteoService meteo, CancellationToken ct) =>
+    meteo.GetAsync(city, lat, lon, ct))
+    .WithTags("Lingkungan")
+    .WithSummary("Kondisi cuaca & kualitas udara lokal dari Open-Meteo (fallback aman bila offline)");
 
 // ---- Layanan nilai tambah: kalkulator cepat tanpa menyimpan data ----
 api.MapPost("/estimate", async (EstimateRequest r, EmissionFactorService factors, IEmissionCalculatorService calc) =>

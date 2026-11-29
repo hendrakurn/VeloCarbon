@@ -21,6 +21,7 @@ Jika `Api:ApiKey` diisi di `appsettings.local.json` atau environment variable `A
 | Metode | Endpoint | Status Sukses | Fungsi |
 | --- | --- | --- | --- |
 | `GET` | `/api/health` | `200` | Cek layanan (`status`, `time`) — bebas API key |
+| `GET` | `/api/environment?city=Yogyakarta` | `200` | **Integrasi eksternal opsional (Open-Meteo):** cuaca lokal, AQI, PM2.5, dan saran ramah lingkungan (fallback aman saat offline) |
 | `POST` | `/api/estimate` | `200` | **Kalkulator cepat** emisi sekali pakai (tidak disimpan); mengembalikan `activityValue`, `unit`, `factor`, `factorUnit`, `factorSource`, `factorVersion`, `kgCO2e`, `note` |
 | `GET` | `/api/emission-factors` | `200` | Daftar seluruh faktor emisi (kategori, subkategori, nilai, satuan, sumber, versi, masa berlaku, status aktif) |
 | `POST` | `/api/emission-factors` | `201` | Tambah **versi baru** faktor (versi lama ditutup sehari sebelum `validFrom` baru, tidak ditimpa) |

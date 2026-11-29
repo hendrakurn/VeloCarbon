@@ -40,6 +40,19 @@ foreach ($doc in @('docs\INSTALASI.md', 'docs\PANDUAN-PENGGUNA.md', 'docs\API.md
 }
 Copy-Item 'docs\INSTALASI.md' "$out\INSTALASI.md"
 
+$commit = (git rev-parse --short HEAD 2>$null)
+if (-not $commit) { $commit = 'unknown' }
+$builtAt = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss zzz')
+@"
+VeloCarbon MVP - Paket Rilis Windows x64 (Self-Contained)
+Versi   : 1.0.0
+Commit  : $commit
+Tanggal : $builtAt
+Target  : Windows 10/11 64-bit (tanpa perlu memasang .NET SDK/Runtime)
+Port DB : PostgreSQL localhost:5432 (database: velocarbon)
+Port API: http://localhost:5080 (Swagger: http://localhost:5080/swagger)
+"@ | Set-Content -Path "$out\BUILD-INFO.txt" -Encoding UTF8
+
 Compress-Archive -Path $out -DestinationPath $zip -Force
 $hash = (Get-FileHash -Path $zip -Algorithm SHA256).Hash
 Set-Content -Path "$zip.sha256" -Value "$hash  VeloCarbon-MVP.zip" -Encoding Ascii

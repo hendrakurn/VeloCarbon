@@ -60,6 +60,7 @@ public class ApiHttpIntegrationTests
             string[] expectedPaths =
             {
                 "/api/health",
+                "/api/environment",
                 "/api/estimate",
                 "/api/emission-factors",
                 "/api/profiles",
