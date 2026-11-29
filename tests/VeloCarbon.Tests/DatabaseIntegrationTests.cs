@@ -187,4 +187,29 @@ public class DatabaseIntegrationTests
         }
         finally { await Drop(sp); }
     }
+
+    [FactIfDb] public async Task Initialize_on_existing_user_database_preserves_data_without_adding_demo_profile()
+    {
+        var sp = Build(out _);
+        try
+        {
+            using (var scope = sp.CreateScope())
+            {
+                await DatabaseInitializer.InitializeAsync(scope.ServiceProvider, seedDemoData: false);
+                var pr = scope.ServiceProvider.GetRequiredService<ProfileService>();
+                await pr.CreateProfileAsync("Pengguna Eksisting");
+            }
+            using (var scope = sp.CreateScope())
+            {
+                // Restart dengan Seed:DemoData = true pada database yang sudah memiliki data
+                await DatabaseInitializer.InitializeAsync(scope.ServiceProvider, seedDemoData: true);
+                var db = scope.ServiceProvider.GetRequiredService<VeloCarbonDbContext>();
+                var profiles = await db.Profiles.ToListAsync();
+                Assert.Single(profiles);
+                Assert.Equal("Pengguna Eksisting", profiles[0].Name);
+                Assert.Equal(9, await db.EmissionFactors.CountAsync());
+            }
+        }
+        finally { await Drop(sp); }
+    }
 }
