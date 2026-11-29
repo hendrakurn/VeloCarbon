@@ -1,19 +1,45 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Http.Json;
+using Microsoft.OpenApi.Models;
 using VeloCarbon.Core.Models;
 using VeloCarbon.Core.Services;
 using VeloCarbon.Infrastructure;
 using VeloCarbon.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions { Args = args, ContentRootPath = AppContext.BaseDirectory });
+builder.Configuration.AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: false);
 var connection = builder.Configuration.GetConnectionString("VeloCarbon")
     ?? throw new InvalidOperationException("ConnectionStrings:VeloCarbon belum diisi di appsettings.json.");
 
 builder.Services.AddVeloCarbon(connection);
 builder.Services.Configure<JsonOptions>(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen(o => o.SwaggerDoc("v1", new() { Title = "VeloCarbon API", Version = "v1",
-    Description = "Layanan estimasi jejak karbon mobilitas & listrik. Hasil bersifat edukatif, bukan inventarisasi emisi resmi." }));
+builder.Services.AddSwaggerGen(o =>
+{
+    o.SwaggerDoc("v1", new()
+    {
+        Title = "VeloCarbon API",
+        Version = "v1",
+        Description = "Layanan estimasi jejak karbon mobilitas & listrik. Hasil bersifat edukatif, bukan inventarisasi emisi resmi."
+    });
+    o.AddSecurityDefinition("ApiKey", new OpenApiSecurityScheme
+    {
+        Description = "Opsional — wajib diisi hanya bila Api:ApiKey dikonfigurasi di server.",
+        Name = "X-Api-Key",
+        In = ParameterLocation.Header,
+        Type = SecuritySchemeType.ApiKey
+    });
+    o.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "ApiKey" }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
 builder.Services.AddCors(o => o.AddDefaultPolicy(p => p.AllowAnyHeader().AllowAnyMethod().AllowAnyOrigin()));
 
 var app = builder.Build();
@@ -145,3 +171,5 @@ public record ScenarioDto(Guid Id, string Name, DateTime BaselineStart, decimal 
     public static ScenarioDto From(Scenario s) => new(s.Id, s.Name, s.BaselineStart, s.Result!.BaselineKgCO2e, s.Result.ScenarioKgCO2e, s.Result.ReductionKgCO2e,
         s.Result.GetReductionPercentage(), s.Result.Recommendations.OrderBy(r => r.Priority).Select(r => new RecommendationDto(r.Priority, r.Title, r.RecommendedAction, r.EstimatedReductionKgCO2e)));
 }
+
+public partial class Program { }

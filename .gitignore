@@ -52,6 +52,7 @@ packages/
 .env.*
 !.env.example
 appsettings.Local.json
+appsettings.local.json
 secrets.json
 *.pfx
 *.p12
