@@ -47,9 +47,18 @@ Pengaturan ada di `App/appsettings.json` (dan `Api/appsettings.json`):
 ```
 
 - Ubah `Host`/`Port`/`Username`/`Password` bila PostgreSQL Anda berbeda.
-- `Seed:DemoData` — `true` memuat data contoh pada database kosong; set `false` untuk database bersih.
-- Agar pengaturan tidak tertimpa saat memperbarui aplikasi, buat `appsettings.local.json` di samping `VeloCarbon.exe` (hanya berisi bagian yang ingin diganti).
+- `Seed:DemoData` — `true` memuat data contoh pada database kosong (tidak menimpa bila profil sudah ada); set `false` untuk database bersih.
+- **Konfigurasi lokal di luar Git:** buat file `appsettings.local.json` di samping `VeloCarbon.exe` / `VeloCarbon.Api.exe` (hanya berisi bagian yang ingin diganti; sudah diabaikan di `.gitignore`), atau gunakan environment variable seperti `ConnectionStrings__VeloCarbon` dan `Api__ApiKey`. Jangan pernah menyimpan password produksi atau API key di dalam Git.
 - API: `Urls` (default `http://localhost:5080`) dan `Api:ApiKey` (jika diisi, semua endpoint `/api/*` kecuali `/api/health` wajib header `X-Api-Key`).
+
+## Backup & Restore PostgreSQL
+
+| Lingkungan | Backup (`pg_dump`) | Restore (`psql`) |
+| --- | --- | --- |
+| **PostgreSQL lokal** | `pg_dump -U velocarbon -h localhost -p 5432 -d velocarbon -f backup-velocarbon.sql` | `psql -U velocarbon -h localhost -p 5432 -d velocarbon -f backup-velocarbon.sql` |
+| **Docker (`velocarbon-db`)** | `docker exec -t velocarbon-db pg_dump -U velocarbon velocarbon > backup-velocarbon.sql` | `Get-Content backup-velocarbon.sql \| docker exec -i velocarbon-db psql -U velocarbon -d velocarbon` |
+
+*(Jika `pg_dump` / `psql` belum ada di `PATH` Windows, gunakan path lengkap misalnya `"C:\Program Files\PostgreSQL\18\bin\pg_dump.exe"`.)*
 
 ## Pemecahan masalah
 
