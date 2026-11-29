@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using VeloCarbon.Core.Abstractions;
 using VeloCarbon.Core.Services;
+using VeloCarbon.Infrastructure.External;
 using VeloCarbon.Infrastructure.Persistence;
 using VeloCarbon.Infrastructure.Repositories;
 
@@ -24,6 +25,7 @@ public static class ServiceCollectionExtensions
         s.AddScoped<EmissionFactorService>();
         s.AddScoped<DashboardService>();
         s.AddScoped<ScenarioService>();
+        s.AddSingleton<OpenMeteoService>();
         return s;
     }
 }

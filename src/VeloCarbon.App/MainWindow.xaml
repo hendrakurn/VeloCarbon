@@ -129,7 +129,48 @@
                                 </StackPanel>
                             </Border>
                         </Grid>
-                        <TextBlock Text="Estimasi edukatif berdasarkan faktor emisi lokal berversi; bukan inventarisasi emisi resmi atau dasar klaim sertifikasi." Style="{StaticResource Hint}" Margin="0,16,0,0"/>
+                        <Border Style="{StaticResource Surface}" Padding="18" Margin="0,14,0,0">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,12">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <ComboBox ItemsSource="{Binding Dashboard.Cities}" SelectedItem="{Binding Dashboard.SelectedCity}" Width="140" Margin="0,0,8,0" ToolTip="Pilih kota"/>
+                                        <Button Content="Muat ulang" Command="{Binding Dashboard.LoadEnvironmentCommand}" Style="{StaticResource SecondaryButton}" Margin="0"/>
+                                    </StackPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="Kondisi lingkungan lokal" Style="{StaticResource Heading}" Margin="0"/>
+                                        <TextBlock Text="Cuaca dan kualitas udara real-time dari Open-Meteo" Style="{StaticResource Hint}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <Border Background="#F4F7F5" CornerRadius="10" Padding="12" Margin="0,0,8,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Cuaca &amp; suhu" Style="{StaticResource Hint}"/>
+                                            <TextBlock Text="{Binding Dashboard.EnvTempText}" FontSize="20" FontWeight="Bold" Margin="0,4,0,2"/>
+                                            <TextBlock Text="{Binding Dashboard.EnvWeatherDetail}" Style="{StaticResource Hint}" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Grid.Column="1" Background="#F4F7F5" CornerRadius="10" Padding="12" Margin="0,0,8,0">
+                                        <StackPanel>
+                                            <TextBlock Text="Kualitas udara" Style="{StaticResource Hint}"/>
+                                            <TextBlock Text="{Binding Dashboard.EnvAqiValue}" FontSize="20" FontWeight="Bold" Foreground="{StaticResource Accent}" Margin="0,4,0,2"/>
+                                            <TextBlock Text="{Binding Dashboard.EnvAqiCategory}" Style="{StaticResource Hint}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Grid.Column="2" Background="#F4F7F5" CornerRadius="10" Padding="12">
+                                        <StackPanel>
+                                            <TextBlock Text="Partikulat PM2.5" Style="{StaticResource Hint}"/>
+                                            <TextBlock Text="{Binding Dashboard.EnvPm25Value}" FontSize="20" FontWeight="Bold" Margin="0,4,0,2"/>
+                                            <TextBlock Text="Konsentrasi udara sekitar" Style="{StaticResource Hint}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                                <Border Background="#EBF4EE" CornerRadius="8" Padding="12,8">
+                                    <TextBlock Text="{Binding Dashboard.EnvTipText}" Foreground="#174D3A" TextWrapping="Wrap"/>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="Estimasi edukatif berdasarkan faktor emisi lokal berversi; bukan inventarisasi emisi resmi atau dasar klaim sertifikasi." Style="{StaticResource Hint}" Margin="0,12,0,0"/>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
