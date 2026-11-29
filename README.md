@@ -248,7 +248,7 @@ ScenarioService ..> EmissionCalculatorService
 Unduh paket rilis di **[GitHub Release v1.0.0](https://github.com/hendrakurn/VeloCarbon/releases/tag/v1.0.0)**:
 - **`VeloCarbon-MVP-Cloud.zip`** *(paling praktis)*: ekstrak → langsung klik **`Jalankan-VeloCarbon.bat`** (sudah terhubung ke PostgreSQL Cloud Neon, tidak perlu install PostgreSQL/Docker).
 - **`VeloCarbon-MVP.zip`** *(mode offline / lokal)*: ekstrak → klik **`Siapkan-Database.bat`** → klik **`Jalankan-VeloCarbon.bat`**.
-- Untuk mencoba **Swagger UI** secara lokal, klik **`Jalankan-API.bat`** lalu buka `http://localhost:5080/swagger`.
+- **Web API & Swagger UI:** dapat langsung dicoba online di **[velocarbon-production.up.railway.app/swagger](https://velocarbon-production.up.railway.app/swagger)**, atau dijalankan lokal lewat **`Jalankan-API.bat`** (`http://localhost:5080/swagger`).
 
 ### Untuk Pengembang (dari Kode Sumber)
 

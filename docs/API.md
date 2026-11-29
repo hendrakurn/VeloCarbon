@@ -1,6 +1,7 @@
 # VeloCarbon Web API
 
-Base URL default: `http://localhost:5080` — dokumentasi interaktif (Swagger UI): `/swagger` (dokumen OpenAPI: `/swagger/v1/swagger.json`).
+- **Demo Online (Railway + Neon):** https://velocarbon-production.up.railway.app/swagger
+- **Lokal default:** `http://localhost:5080` — dokumentasi interaktif (Swagger UI): `/swagger` (dokumen OpenAPI: `/swagger/v1/swagger.json`).
 Format JSON, enum berupa teks.
 
 ## Status HTTP & Keamanan

@@ -6,7 +6,7 @@ Dokumen ini menjadi panduan eksekusi demo (durasi ±5 menit) sekaligus daftar ri
 
 ### Persiapan (sebelum presentasi)
 - Gunakan paket rilis dari [GitHub Release v1.0.0](https://github.com/hendrakurn/VeloCarbon/releases/tag/v1.0.0) (`VeloCarbon-MVP-Cloud.zip` yang langsung terhubung ke PostgreSQL Cloud Neon, atau `VeloCarbon-MVP.zip` dengan PostgreSQL lokal di `localhost:5432`).
-- Siapkan 2 jendela lokal: aplikasi desktop (`Jalankan-VeloCarbon.bat` atau `dotnet run --project src/VeloCarbon.App`) dan browser di Swagger lokal (`http://localhost:5080/swagger` dari `Jalankan-API.bat` atau `dotnet run --project src/VeloCarbon.Api`).
+- Siapkan 2 jendela: aplikasi desktop (`Jalankan-VeloCarbon.bat` atau `dotnet run --project src/VeloCarbon.App`) dan browser di Swagger publik (**https://velocarbon-production.up.railway.app/swagger**) atau lokal (`http://localhost:5080/swagger`).
 
 ### Langkah Demo
 1. **Buka Aplikasi & Dashboard (1 menit)**
